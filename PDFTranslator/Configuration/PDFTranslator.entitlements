@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- App Sandbox -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    
+    <!-- File Access -->
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+    
+    <key>com.apple.security.files.user-selected.executable</key>
+    <false/>
+    
+    <!-- Specific folder access for common locations -->
+    <key>com.apple.security.files.bookmarks.app-scope</key>
+    <true/>
+    
+    <key>com.apple.security.files.bookmarks.document-scope</key>
+    <true/>
+    
+    <!-- Network Access -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+    
+    <!-- Disable server connections as we don't need them -->
+    <key>com.apple.security.network.server</key>
+    <false/>
+    
+    <!-- Hardened Runtime Entitlements -->
+    
+    <!-- Disable JIT compilation for security -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <false/>
+    
+    <!-- Disable unsigned executable memory -->
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <false/>
+    
+    <!-- Disable dynamic linker environment variables -->
+    <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+    <false/>
+    
+    <!-- Disable debugging for production builds -->
+    <key>com.apple.security.cs.disable-executable-page-protection</key>
+    <false/>
+    
+    <!-- Disable library validation bypass -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <false/>
+    
+    <!-- Audio/Video (disable as not needed) -->
+    <key>com.apple.security.device.audio-input</key>
+    <false/>
+    
+    <key>com.apple.security.device.camera</key>
+    <false/>
+    
+    <!-- Location Services (disable as not needed) -->
+    <key>com.apple.security.personal-information.location</key>
+    <false/>
+    
+    <!-- Address Book (disable as not needed) -->
+    <key>com.apple.security.personal-information.addressbook</key>
+    <false/>
+    
+    <!-- Calendar (disable as not needed) -->
+    <key>com.apple.security.personal-information.calendars</key>
+    <false/>
+    
+    <!-- Photos (disable as not needed) -->
+    <key>com.apple.security.personal-information.photos-library</key>
+    <false/>
+    
+    <!-- Apple Events (for automation, if needed) -->
+    <key>com.apple.security.automation.apple-events</key>
+    <false/>
+    
+    <!-- Print (if you want to allow printing) -->
+    <key>com.apple.security.print</key>
+    <true/>
+    
+    <!-- Temporary Exception for Development -->
+    <!-- Remove these in production builds -->
+    <!--
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+    -->
+    
+    <!-- Keychain Access Groups -->
+    <key>keychain-access-groups</key>
+    <array>
+        <string>$(AppIdentifierPrefix)com.pdftranslator.app</string>
+    </array>
+    
+    <!-- Application Groups (for shared data) -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>group.com.pdftranslator.shared</string>
+    </array>
+    
+    <!-- Associated Domains (if needed for future features) -->
+    <!--
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+        <string>webcredentials:pdftranslator.com</string>
+    </array>
+    -->
+    
+    <!-- Push Notifications (disable as not needed) -->
+    <key>aps-environment</key>
+    <string>none</string>
+    
+    <!-- Background Modes (disable as not needed) -->
+    <!-- 
+    <key>com.apple.developer.background-modes</key>
+    <array>
+        <string>background-processing</string>
+    </array>
+    -->
+</dict>
+</plist>

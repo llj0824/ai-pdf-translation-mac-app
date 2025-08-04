@@ -1,0 +1,12 @@
+{
+  "": {
+    "dependencies": "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/PDFTranslator.d",
+    "object": "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/PDFTranslator.o",
+    "swift-dependencies": "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/master.swiftdeps"
+  },
+  "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/main.swift": {
+    "object": "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main.swift.o",
+    "swiftmodule": "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main~partial.swiftmodule",
+    "swift-dependencies": "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main.swiftdeps"
+  }
+}

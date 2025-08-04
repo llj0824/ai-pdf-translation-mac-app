@@ -1,0 +1,6 @@
+version: "Apple Swift version 6.0.3 (swiftlang-6.0.3.1.10 clang-1600.0.30.1)"
+options: "274c46a99187da1ef6793c0a48bb4abb46707621be11555d2e25a8cab8799c78"
+build_start_time: [1754291497, 526974000]
+build_end_time: [1754291502, 964627000]
+inputs:
+  "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/main.swift": [1754291131, 445938019]

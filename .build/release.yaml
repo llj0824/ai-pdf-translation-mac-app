@@ -1,0 +1,66 @@
+client:
+  name: basic
+  file-system: device-agnostic
+tools: {}
+targets:
+  "PDFTranslator-arm64-apple-macosx14.0-release.exe": ["<PDFTranslator-arm64-apple-macosx14.0-release.exe>"]
+  "PDFTranslator-arm64-apple-macosx14.0-release.module": ["<PDFTranslator-arm64-apple-macosx14.0-release.module>"]
+  "PackageStructure": ["<PackageStructure>"]
+  "main": ["<PDFTranslator-arm64-apple-macosx14.0-release.exe>","<PDFTranslator-arm64-apple-macosx14.0-release.module>"]
+  "test": ["<PDFTranslator-arm64-apple-macosx14.0-release.exe>","<PDFTranslator-arm64-apple-macosx14.0-release.module>"]
+default: "main"
+nodes:
+  "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+commands:
+  "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/main.swift"]
+    outputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/sources"]
+    description: "Write auxiliary file /Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/sources"
+
+  "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main.swift.o"]
+    outputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.product/Objects.LinkFileList"
+
+  "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt":
+    tool: write-auxiliary-file
+    inputs: ["<swift-get-version>","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"]
+    outputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt"]
+    always-out-of-date: "true"
+    description: "Write auxiliary file /Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt"
+
+  "<PDFTranslator-arm64-apple-macosx14.0-release.exe>":
+    tool: phony
+    inputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator"]
+    outputs: ["<PDFTranslator-arm64-apple-macosx14.0-release.exe>"]
+
+  "<PDFTranslator-arm64-apple-macosx14.0-release.module>":
+    tool: phony
+    inputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main.swift.o","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/Modules/PDFTranslator.swiftmodule"]
+    outputs: ["<PDFTranslator-arm64-apple-macosx14.0-release.module>"]
+
+  "C.PDFTranslator-arm64-apple-macosx14.0-release.exe":
+    tool: shell
+    inputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main.swift.o","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.product/Objects.LinkFileList"]
+    outputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator"]
+    description: "Linking ./.build/arm64-apple-macosx/release/PDFTranslator"
+    args: ["/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc","-L","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release","-o","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator","-module-name","PDFTranslator","-Xlinker","-no_warn_duplicate_libraries","-emit-executable","-Xlinker","-dead_strip","-Xlinker","-alias","-Xlinker","_PDFTranslator_main","-Xlinker","_main","-Xlinker","-rpath","-Xlinker","@loader_path","@/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.product/Objects.LinkFileList","-target","arm64-apple-macosx12.0","-sdk","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-I","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-L","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-g"]
+
+  "C.PDFTranslator-arm64-apple-macosx14.0-release.module":
+    tool: shell
+    inputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/main.swift","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/sources"]
+    outputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main.swift.o","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/Modules/PDFTranslator.swiftmodule"]
+    description: "Compiling Swift Module 'PDFTranslator' (1 sources)"
+    args: ["/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc","-module-name","PDFTranslator","-emit-dependencies","-emit-module","-emit-module-path","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/Modules/PDFTranslator.swiftmodule","-output-file-map","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/output-file-map.json","-whole-module-optimization","-num-threads","10","-c","@/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/sources","-I","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/Modules","-target","arm64-apple-macosx12.0","-O","-j10","-DSWIFT_PACKAGE","-module-cache-path","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/ModuleCache","-parseable-output","-Xfrontend","-entry-point-function-name","-Xfrontend","PDFTranslator_main","-parse-as-library","-color-diagnostics","-swift-version","5","-sdk","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-I","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-L","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-g","-Xcc","-isysroot","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk","-Xcc","-F","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-Xcc","-fPIC","-Xcc","-g","-package-name","ai_pdf_translator_macapp"]
+
+  "PackageStructure":
+    tool: package-structure-tool
+    inputs: ["/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/Package.swift","/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/Package.resolved"]
+    outputs: ["<PackageStructure>"]
+    description: "Planning build"
+    allow-missing-inputs: true
+

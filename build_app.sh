@@ -93,6 +93,7 @@ class SettingsManager: ObservableObject {
     
     @AppStorage("targetLanguage") var targetLanguage: String = "English"
     @AppStorage("maxConcurrency") var maxConcurrency: Int = 5
+    @AppStorage("requestTimeout") var requestTimeout: Double = 120.0 // seconds
     @AppStorage("customPrompt") var customPrompt: String = "You are a professional translator. Please read this PDF page image and translate all visible text to {targetLanguage}. Preserve the original formatting, structure, headings, bullet points, and layout as much as possible. Provide only the translated text without any additional commentary."
     
     private let keychainService = "com.example.pdf-translator"
@@ -293,12 +294,13 @@ class TranslationManager: ObservableObject {
     private func createChunks(from pagesData: [PDFPageData]) -> [PDFChunk] {
         var chunks: [PDFChunk] = []
         
-        // Combine 2 pages per chunk
-        for i in stride(from: 0, to: pagesData.count, by: 2) {
+        // Combine 3 pages per chunk  
+        for i in stride(from: 0, to: pagesData.count, by: 3) {
             let page1 = pagesData[i]
             let page2 = (i + 1 < pagesData.count) ? pagesData[i + 1] : nil
+            let page3 = (i + 2 < pagesData.count) ? pagesData[i + 2] : nil
             
-            let pages = [page1, page2].compactMap { $0 }
+            let pages = [page1, page2, page3].compactMap { $0 }
             chunks.append(PDFChunk(chunkIndex: chunks.count, pages: pages))
             
             let pageNumbers = pages.map { "Page \($0.pageNumber)" }.joined(separator: ", ")
@@ -310,14 +312,47 @@ class TranslationManager: ObservableObject {
     }
     
     private func translateChunks(_ chunks: [PDFChunk], apiKey: String, targetLanguage: String) async throws -> [String] {
-        var translatedChunks: [String] = []
+        let settings = SettingsManager.shared
+        let concurrency = settings.maxConcurrency
+        print("🚀 Using \(concurrency) concurrent requests for \(chunks.count) chunks")
         
-        for (index, chunk) in chunks.enumerated() {
-            let pageNumbers = chunk.pages.map { "Page \($0.pageNumber)" }.joined(separator: ", ")
-            await updateProgress(0.4 + Double(index) / Double(chunks.count) * 0.4, "Translating \(pageNumbers)...")
+        var translatedChunks: [String] = Array(repeating: "", count: chunks.count)
+        var processedCount = 0
+        
+        // Process chunks in batches with concurrency
+        for startIndex in stride(from: 0, to: chunks.count, by: concurrency) {
+            let endIndex = min(startIndex + concurrency, chunks.count)
+            let batch = Array(chunks[startIndex..<endIndex])
             
-            let translatedChunk = try await translateChunk(chunk, apiKey: apiKey, targetLanguage: targetLanguage)
-            translatedChunks.append(translatedChunk)
+            let batchResults = try await withThrowingTaskGroup(of: (Int, String).self) { group in
+                // Add tasks for each chunk in the batch
+                for (batchOffset, chunk) in batch.enumerated() {
+                    let chunkIndex = startIndex + batchOffset
+                    group.addTask {
+                        let pageNumbers = chunk.pages.map { "Page \($0.pageNumber)" }.joined(separator: ", ")
+                        print("🔄 Starting concurrent translation of \(pageNumbers)")
+                        
+                        let result = try await self.translateChunk(chunk, apiKey: apiKey, targetLanguage: targetLanguage)
+                        return (chunkIndex, result)
+                    }
+                }
+                
+                // Collect results
+                var results: [(Int, String)] = []
+                for try await result in group {
+                    results.append(result)
+                    processedCount += 1
+                    await self.updateProgress(0.4 + Double(processedCount) / Double(chunks.count) * 0.4, "Completed \(processedCount)/\(chunks.count) chunks...")
+                }
+                return results
+            }
+            
+            // Store results in correct order
+            for (index, translatedText) in batchResults {
+                translatedChunks[index] = translatedText
+            }
+            
+            print("✅ Completed batch \((startIndex/concurrency) + 1)/\((chunks.count + concurrency - 1)/concurrency)")
         }
         
         return translatedChunks
@@ -333,8 +368,10 @@ class TranslationManager: ObservableObject {
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
-        // Get custom prompt from settings
+        // Set configurable timeout and get custom prompt
         let settings = SettingsManager.shared
+        request.timeoutInterval = settings.requestTimeout
+        print("⏱️ Using timeout: \(Int(settings.requestTimeout))s")
         let customPrompt = settings.customPrompt.replacingOccurrences(of: "{targetLanguage}", with: targetLanguage)
         
         var messages: [[String: Any]] = [
@@ -854,6 +891,24 @@ struct SettingsView: View {
                     .foregroundColor(.secondary)
             }
             
+            // Timeout Setting
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Request Timeout")
+                    .font(.headline)
+                
+                HStack {
+                    Text("Timeout (seconds):")
+                    Spacer()
+                    Stepper(value: $settings.requestTimeout, in: 30...600, step: 30) {
+                        Text("\(Int(settings.requestTimeout))s")
+                    }
+                }
+                
+                Text("Longer timeouts for large PDFs with images (30s - 10min)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            
             Spacer()
             
             Button("Done") {
@@ -863,7 +918,7 @@ struct SettingsView: View {
             .controlSize(.large)
         }
         .padding(24)
-        .frame(width: 500, height: 600)
+        .frame(width: 500, height: 680)
     }
 }
 
@@ -966,6 +1021,7 @@ EOF
         echo "• ✅ GPT-4-turbo with Vision for scanned PDFs"
         echo "• ✅ Smart text/image processing (auto-detects content type)"
         echo "• ✅ Customizable translation prompts"
+        echo "• ✅ Configurable request timeouts (30s-10min)"
         echo "• ✅ Progress tracking with cancellation"
         echo "• ✅ Save as PDF or TXT"
         echo "• ✅ macOS notifications"

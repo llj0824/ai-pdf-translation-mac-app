@@ -4,26 +4,19 @@
 
 **Want to build and run the app right now?**
 
-### 🚀 Build the App (Recommended)
 ```bash
 cd /Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp
-./build_full_app.sh
+./build_working_app.sh
 ```
-**Creates the complete PDF Translator with real translation, persistent API key storage, and all features!**
 
-### 🔍 Check Your Setup First
-```bash
-./validate_project.sh
-```
-*Validates project structure and development environment*
+This creates `PDFTranslator.app` - a complete macOS app with:
+- ✅ Real OpenAI GPT-4 translation 
+- ✅ Secure API key storage (remembers between sessions)
+- ✅ Professional SwiftUI interface
+- ✅ PDF text extraction with debugging
+- ✅ Progress tracking and cancellation
 
-### 🛠️ Need Help Installing Xcode?
-```bash
-./install_xcode.sh
-```
-*Interactive guide for Xcode installation and configuration*
-
-The build creates `PDFTranslator.app` that you can double-click to run. See [setup.md](setup.md) for detailed setup instructions.
+**To recompile after changes:** Just run `./build_working_app.sh` again.
 
 ---
 

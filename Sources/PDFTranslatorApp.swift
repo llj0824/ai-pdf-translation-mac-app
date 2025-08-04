@@ -31,6 +31,7 @@ class SettingsManager: ObservableObject {
     
     @AppStorage("targetLanguage") var targetLanguage: String = "English"
     @AppStorage("maxConcurrency") var maxConcurrency: Int = 5
+    @AppStorage("customPrompt") var customPrompt: String = "You are a professional translator. Please read this PDF page image and translate all visible text to {targetLanguage}. Preserve the original formatting, structure, headings, bullet points, and layout as much as possible. Provide only the translated text without any additional commentary."
     
     private let keychainService = "com.example.pdf-translator"
     private let keychainAccount = "openai-api-key"
@@ -108,6 +109,12 @@ class TranslationManager: ObservableObject {
         
         translationTask = Task {
             do {
+                // Debug logging
+                print("\n🐛 DEBUG: Starting PDF translation")
+                print("  URL: \(url.lastPathComponent)")
+                print("  API Key: \(apiKey.prefix(10))...")
+                print("  Target: \(targetLanguage)")
+                
                 // Real PDF processing steps
                 await updateProgress(0.1, "Loading PDF...")
                 let pdfDoc = PDFDocument(url: url)
@@ -115,11 +122,11 @@ class TranslationManager: ObservableObject {
                     throw TranslationError.invalidPDF
                 }
                 
-                await updateProgress(0.2, "Extracting text...")
-                let pageTexts = extractTextFromPDF(pdfDoc)
+                await updateProgress(0.2, "Extracting pages...")
+                let pagesData = extractPagesFromPDF(pdfDoc)
                 
                 await updateProgress(0.3, "Creating translation chunks...")
-                let chunks = createChunks(from: pageTexts)
+                let chunks = createChunks(from: pagesData)
                 
                 await updateProgress(0.4, "Sending to OpenAI...")
                 let translatedChunks = try await translateChunks(chunks, apiKey: apiKey, targetLanguage: targetLanguage)
@@ -163,41 +170,89 @@ class TranslationManager: ObservableObject {
         try? await Task.sleep(nanoseconds: 200_000_000) // 0.2 seconds for demo
     }
     
-    private func extractTextFromPDF(_ document: PDFDocument) -> [String] {
-        var pageTexts: [String] = []
+    private func extractPagesFromPDF(_ document: PDFDocument) -> [PDFPageData] {
+        var pagesData: [PDFPageData] = []
         
         for i in 0..<document.pageCount {
             if let page = document.page(at: i) {
-                let text = page.string ?? ""
-                pageTexts.append(text)
+                // Try text extraction first
+                let text = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                
+                // Check if it's real text or just placeholder/minimal text
+                let isPlaceholderText = text.contains("OCR needed") || text.contains("No text content")
+                let hasSubstantialText = !text.isEmpty && text.count > 50 && !isPlaceholderText
+                
+                if hasSubstantialText {
+                    // Has readable text, use text mode
+                    pagesData.append(PDFPageData(pageNumber: i + 1, content: .text(text)))
+                    print("✓ Page \(i + 1): Using text mode (\(text.count) chars)")
+                } else {
+                    // No text or minimal text, use image mode
+                    print("⚠️ Page \(i + 1): No substantial text found (\(text.count) chars), switching to image mode")
+                    
+                    let pageRect = page.bounds(for: .mediaBox)
+                    let scaleFactor: CGFloat = 2.0
+                    let imageSize = CGSize(width: pageRect.width * scaleFactor, height: pageRect.height * scaleFactor)
+                    
+                    print("📐 Creating image with size: \(imageSize)")
+                    
+                    let image = NSImage(size: imageSize)
+                    image.lockFocus()
+                    
+                    let context = NSGraphicsContext.current?.cgContext
+                    context?.setFillColor(NSColor.white.cgColor)
+                    context?.fill(CGRect(origin: .zero, size: imageSize))
+                    
+                    context?.saveGState()
+                    context?.scaleBy(x: scaleFactor, y: scaleFactor)
+                    page.draw(with: .mediaBox, to: context!)
+                    context?.restoreGState()
+                    
+                    image.unlockFocus()
+                    
+                    if let tiffData = image.tiffRepresentation,
+                       let bitmapRep = NSBitmapImageRep(data: tiffData),
+                       let imageData = bitmapRep.representation(using: .jpeg, properties: [.compressionFactor: 0.8]) {
+                        pagesData.append(PDFPageData(pageNumber: i + 1, content: .image(imageData)))
+                        print("✓ Page \(i + 1): Using image mode (\(imageData.count) bytes)")
+                    } else {
+                        print("❌ Page \(i + 1): Failed to create image data")
+                        // Fallback to text with placeholder
+                        pagesData.append(PDFPageData(pageNumber: i + 1, content: .text("[Page \(i + 1) - OCR needed for scanned content]")))
+                    }
+                }
             }
         }
         
-        return pageTexts
+        print("📄 Extracted \(pagesData.count) pages from PDF")
+        return pagesData
     }
     
-    private func createChunks(from pageTexts: [String]) -> [String] {
-        var chunks: [String] = []
+    private func createChunks(from pagesData: [PDFPageData]) -> [PDFChunk] {
+        var chunks: [PDFChunk] = []
         
         // Combine 2 pages per chunk
-        for i in stride(from: 0, to: pageTexts.count, by: 2) {
-            let page1 = pageTexts[i]
-            let page2 = (i + 1 < pageTexts.count) ? pageTexts[i + 1] : ""
+        for i in stride(from: 0, to: pagesData.count, by: 2) {
+            let page1 = pagesData[i]
+            let page2 = (i + 1 < pagesData.count) ? pagesData[i + 1] : nil
             
-            let chunk = [page1, page2].filter { !$0.isEmpty }.joined(separator: "\n\n")
-            if !chunk.isEmpty {
-                chunks.append(chunk)
-            }
+            let pages = [page1, page2].compactMap { $0 }
+            chunks.append(PDFChunk(chunkIndex: chunks.count, pages: pages))
+            
+            let pageNumbers = pages.map { "Page \($0.pageNumber)" }.joined(separator: ", ")
+            print("📝 Created chunk \(chunks.count): \(pageNumbers)")
         }
         
+        print("📋 Created \(chunks.count) chunks for translation")
         return chunks
     }
     
-    private func translateChunks(_ chunks: [String], apiKey: String, targetLanguage: String) async throws -> [String] {
+    private func translateChunks(_ chunks: [PDFChunk], apiKey: String, targetLanguage: String) async throws -> [String] {
         var translatedChunks: [String] = []
         
         for (index, chunk) in chunks.enumerated() {
-            await updateProgress(0.4 + Double(index) / Double(chunks.count) * 0.4, "Translating chunk \(index + 1)/\(chunks.count)...")
+            let pageNumbers = chunk.pages.map { "Page \($0.pageNumber)" }.joined(separator: ", ")
+            await updateProgress(0.4 + Double(index) / Double(chunks.count) * 0.4, "Translating \(pageNumbers)...")
             
             let translatedChunk = try await translateChunk(chunk, apiKey: apiKey, targetLanguage: targetLanguage)
             translatedChunks.append(translatedChunk)
@@ -206,22 +261,59 @@ class TranslationManager: ObservableObject {
         return translatedChunks
     }
     
-    private func translateChunk(_ text: String, apiKey: String, targetLanguage: String) async throws -> String {
+    private func translateChunk(_ chunk: PDFChunk, apiKey: String, targetLanguage: String) async throws -> String {
+        let pageNumbers = chunk.pages.map { "\($0.pageNumber)" }.joined(separator: ", ")
+        print("🔄 Translating chunk with pages: \(pageNumbers)")
+        
         let url = URL(string: "https://api.openai.com/v1/chat/completions")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
-        let messages = [
-            ["role": "system", "content": "You are a professional translator. Translate the following text to \(targetLanguage) while preserving formatting, structure, and meaning."],
-            ["role": "user", "content": text]
+        // Get custom prompt from settings
+        let settings = SettingsManager.shared
+        let customPrompt = settings.customPrompt.replacingOccurrences(of: "{targetLanguage}", with: targetLanguage)
+        
+        var messages: [[String: Any]] = [
+            ["role": "system", "content": customPrompt]
         ]
         
+        // Create user message content array
+        var userContent: [[String: Any]] = []
+        
+        for page in chunk.pages {
+            switch page.content {
+            case .text(let text):
+                userContent.append([
+                    "type": "text",
+                    "text": "Page \(page.pageNumber) (text-based):\n\(text)"
+                ])
+                print("📄 Page \(page.pageNumber): Using text (\(text.count) chars)")
+                
+            case .image(let imageData):
+                let base64Image = imageData.base64EncodedString()
+                userContent.append([
+                    "type": "image_url",
+                    "image_url": [
+                        "url": "data:image/jpeg;base64,\(base64Image)",
+                        "detail": "high"
+                    ]
+                ])
+                print("🖼️ Page \(page.pageNumber): Using image (\(imageData.count) bytes)")
+            }
+        }
+        
+        messages.append([
+            "role": "user",
+            "content": userContent
+        ])
+        
         let body = [
-            "model": "gpt-4",
+            "model": "gpt-4-turbo",  // Using GPT-4-turbo for vision capabilities (closest to 4.1)
             "messages": messages,
-            "temperature": 0.2
+            "temperature": 0.2,
+            "max_tokens": 4000
         ] as [String: Any]
         
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -230,7 +322,15 @@ class TranslationManager: ObservableObject {
         
         guard let httpResponse = response as? HTTPURLResponse,
               httpResponse.statusCode == 200 else {
-            throw TranslationError.apiError("HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
+            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+            print("❌ API error: HTTP \(statusCode)")
+            
+            // Print response body for debugging
+            if let responseBody = String(data: data, encoding: .utf8) {
+                print("❌ Response body: \(responseBody)")
+            }
+            
+            throw TranslationError.apiError("HTTP \(statusCode)")
         }
         
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -238,9 +338,14 @@ class TranslationManager: ObservableObject {
               let firstChoice = choices.first,
               let message = firstChoice["message"] as? [String: Any],
               let content = message["content"] as? String else {
+            print("❌ Invalid API response format")
+            if let responseBody = String(data: data, encoding: .utf8) {
+                print("❌ Full response: \(responseBody)")
+            }
             throw TranslationError.apiError("Invalid response format")
         }
         
+        print("✅ Translation complete for pages \(pageNumbers) (\(content.count) chars)")
         return content
     }
     
@@ -331,6 +436,22 @@ class TranslationManager: ObservableObject {
         
         return mutableData as Data
     }
+}
+
+// MARK: - PDF Page Data Models
+struct PDFPageData {
+    let pageNumber: Int
+    let content: PageContent
+}
+
+enum PageContent {
+    case text(String)
+    case image(Data)
+}
+
+struct PDFChunk {
+    let chunkIndex: Int
+    let pages: [PDFPageData]
 }
 
 // MARK: - Translation Error
@@ -625,6 +746,34 @@ struct SettingsView: View {
                 .pickerStyle(.menu)
             }
             
+            // Custom Prompt Setting
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Translation Prompt")
+                    .font(.headline)
+                
+                Text("Customize how GPT-4-turbo processes your PDFs. Use {targetLanguage} as placeholder.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                
+                TextEditor(text: $settings.customPrompt)
+                    .font(.system(.body, design: .monospaced))
+                    .frame(height: 100)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                    )
+                
+                HStack {
+                    Button("Reset to Default") {
+                        settings.customPrompt = "You are a professional translator. Please read this PDF page image and translate all visible text to {targetLanguage}. Preserve the original formatting, structure, headings, bullet points, and layout as much as possible. Provide only the translated text without any additional commentary."
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    
+                    Spacer()
+                }
+            }
+            
             // Concurrency Setting
             VStack(alignment: .leading, spacing: 8) {
                 Text("Translation Speed")
@@ -652,7 +801,7 @@ struct SettingsView: View {
             .controlSize(.large)
         }
         .padding(24)
-        .frame(width: 450, height: 400)
+        .frame(width: 500, height: 600)
     }
 }
 

@@ -4,27 +4,26 @@
 
 **Want to build and run the app right now?**
 
-### Option 1: Quick Working App (Recommended)
+### 🚀 Build the App (Recommended)
 ```bash
 cd /Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp
-./build_final.sh
+./build_full_app.sh
 ```
-**Creates a working macOS app you can double-click to run!**
+**Creates the complete PDF Translator with real translation, persistent API key storage, and all features!**
 
-### Option 2: Full Xcode Build (Advanced - needs debugging)
+### 🔍 Check Your Setup First
 ```bash
-./build_dmg.sh
+./validate_project.sh
 ```
-*Note: Currently has Xcode project issues that need fixing*
+*Validates project structure and development environment*
 
-### Option 3: Need Xcode? Get help installing:
+### 🛠️ Need Help Installing Xcode?
 ```bash
 ./install_xcode.sh
 ```
+*Interactive guide for Xcode installation and configuration*
 
-The quick build creates a `PDFTranslator.app` that you can run immediately. See [setup.md](setup.md) for detailed setup instructions.
-
-**Check your setup first:** Run `./validate_project.sh` to verify everything is ready.
+The build creates `PDFTranslator.app` that you can double-click to run. See [setup.md](setup.md) for detailed setup instructions.
 
 ---
 

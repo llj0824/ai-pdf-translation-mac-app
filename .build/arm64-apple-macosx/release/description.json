@@ -24,7 +24,7 @@
       "inputs" : [
         {
           "kind" : "file",
-          "name" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/main.swift"
+          "name" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/Sources/PDFTranslatorApp.swift"
         },
         {
           "kind" : "file",
@@ -39,7 +39,7 @@
       "moduleName" : "PDFTranslator",
       "moduleOutputPath" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/Modules/PDFTranslator.swiftmodule",
       "objects" : [
-        "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main.swift.o"
+        "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/PDFTranslatorApp.swift.o"
       ],
       "otherArguments" : [
         "-target",
@@ -55,7 +55,6 @@
         "-Xfrontend",
         "PDFTranslator_main",
         "-parse-as-library",
-        "-color-diagnostics",
         "-swift-version",
         "5",
         "-sdk",
@@ -86,7 +85,7 @@
       "outputs" : [
         {
           "kind" : "file",
-          "name" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main.swift.o"
+          "name" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/PDFTranslatorApp.swift.o"
         },
         {
           "kind" : "file",
@@ -95,7 +94,7 @@
       ],
       "prepareForIndexing" : false,
       "sources" : [
-        "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/main.swift"
+        "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/Sources/PDFTranslatorApp.swift"
       ],
       "tempsPath" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build",
       "wholeModuleOptimization" : true
@@ -115,7 +114,7 @@
       "-num-threads",
       "10",
       "-c",
-      "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/main.swift",
+      "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/Sources/PDFTranslatorApp.swift",
       "-I",
       "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/Modules",
       "-target",
@@ -131,7 +130,6 @@
       "-Xfrontend",
       "PDFTranslator_main",
       "-parse-as-library",
-      "-color-diagnostics",
       "-swift-version",
       "5",
       "-sdk",
@@ -182,7 +180,7 @@
         },
         {
           "kind" : "file",
-          "name" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/SimpleApp/main.swift"
+          "name" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/Sources/PDFTranslatorApp.swift"
         }
       ],
       "outputFilePath" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/sources"
@@ -196,7 +194,7 @@
         },
         {
           "kind" : "file",
-          "name" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/main.swift.o"
+          "name" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.build/PDFTranslatorApp.swift.o"
         }
       ],
       "outputFilePath" : "/Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp/.build/arm64-apple-macosx/release/PDFTranslator.product/Objects.LinkFileList"

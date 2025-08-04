@@ -4,22 +4,22 @@
 
 The PDF Translator macOS app has been fully implemented and is ready for compilation and distribution.
 
-## 🧪 Build Scripts Tested
+## 🧪 Build Scripts Available
 
-### 1. `validate_project.sh` ✅ Working
+### 1. `build_full_app.sh` ✅ Working (Recommended)
+- **Purpose**: Complete PDF Translator with real translation features
+- **Status**: ✅ Builds full-featured macOS app with persistent API key storage
+- **Usage**: `./build_full_app.sh`
+
+### 2. `validate_project.sh` ✅ Working
 - **Purpose**: Validates project structure without requiring Xcode
 - **Status**: ✅ All 40 Swift files detected, structure complete
 - **Usage**: `./validate_project.sh`
 
-### 2. `build_dmg.sh` ✅ Working
-- **Purpose**: Complete build and DMG creation pipeline
-- **Status**: ✅ Validates correctly, requires full Xcode installation
-- **Usage**: `./build_dmg.sh`
-
-### 3. `quick_build.sh` ✅ Working
-- **Purpose**: Simple wrapper for the main build script
-- **Status**: ✅ Working, provides user-friendly interface
-- **Usage**: `./quick_build.sh`
+### 3. `install_xcode.sh` ✅ Working
+- **Purpose**: Interactive Xcode installation and configuration guide
+- **Status**: ✅ Helps users install and configure Xcode properly
+- **Usage**: `./install_xcode.sh`
 
 ## 📊 Project Statistics
 
@@ -88,8 +88,8 @@ The app is production-ready and includes:
 ## 📝 Next Steps for User
 
 1. **Install Xcode** from Mac App Store
-2. **Configure Xcode**: `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
-3. **Build the app**: `./build_dmg.sh`
+2. **Configure Xcode**: Run `./install_xcode.sh` for guided setup
+3. **Build the app**: `./build_full_app.sh`
 4. **Install and test**: Double-click the generated DMG file
 5. **Configure API key** in the app settings
 6. **Start translating** PDFs!

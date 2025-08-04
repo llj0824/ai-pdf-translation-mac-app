@@ -9,7 +9,7 @@ let package = Package(
         .executableTarget(
             name: "PDFTranslator",
             dependencies: [],
-            path: "SimpleApp"
+            path: "Sources"
         )
     ]
 )

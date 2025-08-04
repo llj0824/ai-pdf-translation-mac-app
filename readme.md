@@ -6,7 +6,7 @@
 
 ```bash
 cd /Users/leojiang/Desktop/workspace/ai-pdf-translator-MacApp
-./build_working_app.sh
+./build_app.sh
 ```
 
 This creates `PDFTranslator.app` - a complete macOS app with:

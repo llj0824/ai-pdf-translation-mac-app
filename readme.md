@@ -16,7 +16,7 @@ This creates `PDFTranslator.app` - a complete macOS app with:
 - ✅ PDF text extraction with debugging
 - ✅ Progress tracking and cancellation
 
-**To recompile after changes:** Just run `./build_working_app.sh` again.
+**To recompile after changes:** Just run `./build_app.sh` again.
 
 ---
 
